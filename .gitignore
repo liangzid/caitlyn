@@ -13,3 +13,6 @@ memory_bank.jsonl
 
 # AgentEval generated experiment outputs (regenerate locally; not versioned)
 AgentEval/results/
+
+# Local VHS MP4 renders (hosted on GitHub Releases, not tracked in git)
+docs/demos/out/

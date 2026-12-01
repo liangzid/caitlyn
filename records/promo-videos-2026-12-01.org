@@ -10,3 +10,9 @@
   - Lightweight animated GIFs (~docs/assets/demos/*.gif~) embedded in both ~README.md~ and ~README.zh-CN.md~.
   - High-resolution 1280x760 H.264 MP4 originals uploaded to GitHub Release ~v0.8.0~ (kept out of git history) and attached directly to the user.
   - Reproducible VHS tape scripts and MCP demo harness committed under ~docs/demos/~.
+
+* Batch 2 (Demos 4-6)
+- Added 3 progressive onboarding and verification demos (zero mocks, isolated ~mktemp -d~ workspaces):
+  4. ~caitlyn-demo-4-agent-onboarding~: ~caitlyn detect~, ~install --dry-run~, ~install~, ~jq~ hook check, ~uninstall~ restore.
+  5. ~caitlyn-demo-5-hook-fail-closed~: ~caitlyn-hook~ benign allow, malicious block, and ~guard.on_error = "block"~ fail-closed behavior.
+  6. ~caitlyn-demo-6-redteam-audit~: ~caitlyn status~ and ~caitlyn synthesize --redteam~ against 244 real attack samples.
