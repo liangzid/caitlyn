@@ -8,6 +8,7 @@
  */
 
 import * as fs from "node:fs";
+import * as os from "node:os";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Client } from "../../caitlyn-agent/node_modules/@modelcontextprotocol/sdk/dist/esm/client/index.js";
@@ -17,7 +18,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "..", "..");
 const proxyBin = path.join(repoRoot, "caitlyn-agent", "dist", "mcp-proxy-bin.js");
 const upstreamScript = path.join(__dirname, "demo-mcp-upstream.mjs");
-const auditDir = process.env.CAITLYN_AUDIT_DIR || "/tmp/caitlyn-mcp-demo-audit";
+const auditDir =
+  process.env.CAITLYN_AUDIT_DIR ||
+  fs.mkdtempSync(path.join(os.tmpdir(), "caitlyn-mcp-demo-audit-"));
 
 const GREEN = "\x1b[1;32m";
 const RED = "\x1b[1;31m";
@@ -36,7 +39,6 @@ function extractText(result) {
 
 /** Run the three live MCP proxy enforcement scenarios. */
 async function runDemo() {
-  fs.rmSync(auditDir, { recursive: true, force: true });
   fs.mkdirSync(auditDir, { recursive: true });
 
   const transport = new StdioClientTransport({
