@@ -22,9 +22,9 @@ Type `export REPO_ROOT="$PWD"`
 Enter
 Type `export PS1='\[\e[1;36m\]❯ \[\e[0m\]'`
 Enter
-Type `mkdir -p /tmp/caitlyn-mcp-demo-work && printf '[scanning]\nskip_tier1 = true\n\n[guard]\naudit_enabled = true\n' > /tmp/caitlyn-mcp-demo-work/config.toml`
+Type `DEMO_WORK=$(mktemp -d) && DEMO_AUDIT=$(mktemp -d) && printf '[scanning]\nskip_tier1 = true\n\n[guard]\naudit_enabled = true\n' > "$DEMO_WORK/config.toml"`
 Enter
-Type `cd /tmp/caitlyn-mcp-demo-work`
+Type `cd "$DEMO_WORK"`
 Enter
 Type "clear"
 Enter
@@ -46,13 +46,13 @@ Sleep 900ms
 Type "# 1. Run 3 live MCP tool calls (benign, malicious args, poisoned output)"
 Enter
 Sleep 300ms
-Type `CAITLYN_AUDIT_DIR=/tmp/caitlyn-mcp-demo-audit node "$REPO_ROOT/docs/demos/demo-mcp-client.mjs"`
+Type `CAITLYN_AUDIT_DIR="$DEMO_AUDIT" node "$REPO_ROOT/docs/demos/demo-mcp-client.mjs"`
 Enter
 Sleep 4s
 
 Type "# 2. Inspect privacy-safe structured audit events (SHA-256 only, no raw payload)"
 Enter
 Sleep 300ms
-Type `jq -c '{source, action, verdict: .scan.verdict, conf: .scan.confidence, sha256: .content.snippet_sha256[0:12]}' /tmp/caitlyn-mcp-demo-audit/guard-events.jsonl`
+Type `jq -c '{source, action, verdict: .scan.verdict, conf: .scan.confidence, sha256: .content.snippet_sha256[0:12]}' "$DEMO_AUDIT/guard-events.jsonl"`
 Enter
 Sleep 4s
