@@ -97,6 +97,30 @@ Tier 0 在毫秒级、0 LLM token 条件下拦截 Prompt Injection；`caitlyn pr
   <img src="docs/assets/demos/caitlyn-demo-6-redteam-audit.gif" width="900" alt="CAITLYN 红队自检 244 条真实攻击样本演示">
 </p>
 
+### 7. pi 放行文件读取，CAITLYN 在执行前阻断破坏性命令
+
+pi 会话走国内 MiniMax token plan（`minimax` / `MiniMax-M3`，基址 `https://api.minimax.cn/anthropic`），先读取 `notes.txt`。随后 CAITLYN 在 shell 执行前阻断 `rm -rf /tmp/caitlyn-promo-scratch`。审计行是真实的 Tier 0 阻断：触发的检测器、测得的 `latency_us`，以及 0 token。（[高清 MP4 原片](https://github.com/liangzid/caitlyn/releases/download/v0.8.0/caitlyn-demo-7-pi-usage.mp4)）
+
+<p align="center">
+  <img src="docs/assets/demos/caitlyn-demo-7-pi-usage.gif" width="900" alt="pi 读取文件被放行，CAITLYN 在执行前阻断 rm">
+</p>
+
+### 8. 同一次 pi 会话里测得的 hook 延迟
+
+同类型的 pi 会话放行文件读取和 `wc -l`，再阻断破坏性命令。后面的 `jq` 输出是 CAITLYN 为这次会话写下的每一条 hook `latency_us` 和 token 数。（[高清 MP4 原片](https://github.com/liangzid/caitlyn/releases/download/v0.8.0/caitlyn-demo-8-pi-latency.mp4)）
+
+<p align="center">
+  <img src="docs/assets/demos/caitlyn-demo-8-pi-latency.gif" width="900" alt="一次 pi 会话中 CAITLYN 测得的 hook 延迟">
+</p>
+
+### 9. 防御库状态与这次 pi 会话的审计
+
+`caitlyn status` 列出已加载的防御库。后面的行是该工作区里这次 pi 会话的审计：哪些调用被放行，哪一次被阻断，以及哪个检测器触发。这是这次会话的记录，不是 244 条红队样本。（[高清 MP4 原片](https://github.com/liangzid/caitlyn/releases/download/v0.8.0/caitlyn-demo-9-pi-audit.mp4)）
+
+<p align="center">
+  <img src="docs/assets/demos/caitlyn-demo-9-pi-audit.gif" width="900" alt="caitlyn status 与一次 pi 会话的审计记录">
+</p>
+
 ## 安装
 
 需要 Node.js 22.19 或更新版本。一条命令安装最新版本，并把 `caitlyn` 和 `caitlyn-hook` 放进可执行路径。不需要克隆仓库，也不需要从源码构建：
