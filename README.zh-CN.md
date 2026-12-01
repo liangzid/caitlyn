@@ -73,6 +73,30 @@ Tier 0 在毫秒级、0 LLM token 条件下拦截 Prompt Injection；`caitlyn pr
   <img src="docs/assets/demos/caitlyn-demo-3-dashboard-tui.gif" width="900" alt="CAITLYN 全屏主机监控与交互式 TUI 演示">
 </p>
 
+### 4. 一键接入 Agent 保护（检测、安装与无损还原）
+
+`caitlyn detect` 自动发现本机支持的编程智能体，`caitlyn install --dry-run` 预览配置变更，`caitlyn install` 自动备份并注入 `PreToolUse`/`PostToolUse` hook，`caitlyn uninstall` 一键还原原始配置。（[高清 MP4 原片](https://github.com/liangzid/caitlyn/releases/download/v0.8.0/caitlyn-demo-4-agent-onboarding.mp4)）
+
+<p align="center">
+  <img src="docs/assets/demos/caitlyn-demo-4-agent-onboarding.gif" width="900" alt="CAITLYN 一键检测、安装与卸载 Claude Code hook 演示">
+</p>
+
+### 5. Agent Hook 拦截与 Fail-Closed 安全策略（v0.8.0）
+
+`caitlyn-hook` 放行正常工具调用（`exit=0`）、在执行前阻断注入命令（`exit=1`），并在 `guard.on_error = "block"` 配置下对异常输入自动 fail-closed 拦截。（[高清 MP4 原片](https://github.com/liangzid/caitlyn/releases/download/v0.8.0/caitlyn-demo-5-hook-fail-closed.mp4)）
+
+<p align="center">
+  <img src="docs/assets/demos/caitlyn-demo-5-hook-fail-closed.gif" width="900" alt="CAITLYN Hook 实时拦截与 Fail-Closed 策略演示">
+</p>
+
+### 6. 红队自检与防御库覆盖率验证
+
+`caitlyn synthesize --redteam` 离线使用 Tier 0 防御技能实测全部 244 条内置攻击样本（总检出率 79.5%，提示注入 92.9%，投毒 91.3%，0 LLM token）。（[高清 MP4 原片](https://github.com/liangzid/caitlyn/releases/download/v0.8.0/caitlyn-demo-6-redteam-audit.mp4)）
+
+<p align="center">
+  <img src="docs/assets/demos/caitlyn-demo-6-redteam-audit.gif" width="900" alt="CAITLYN 红队自检 244 条真实攻击样本演示">
+</p>
+
 ## 安装
 
 需要 Node.js 22.19 或更新版本。一条命令安装最新版本，并把 `caitlyn` 和 `caitlyn-hook` 放进可执行路径。不需要克隆仓库，也不需要从源码构建：

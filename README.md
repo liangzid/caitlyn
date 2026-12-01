@@ -82,6 +82,30 @@ Tier 0 blocks prompt injections in milliseconds with zero LLM tokens, while `cai
   <img src="docs/assets/demos/caitlyn-demo-3-dashboard-tui.gif" width="900" alt="CAITLYN fullscreen host watch dashboard and interactive TUI">
 </p>
 
+### 4. One-Command Agent Onboarding (Detect, Install & Restore)
+
+`caitlyn detect` finds supported coding agents, `caitlyn install --dry-run` previews hook edits, `caitlyn install` wires `PreToolUse` and `PostToolUse` hooks with automatic config backup, and `caitlyn uninstall` restores the original config. ([HD MP4](https://github.com/liangzid/caitlyn/releases/download/v0.8.0/caitlyn-demo-4-agent-onboarding.mp4))
+
+<p align="center">
+  <img src="docs/assets/demos/caitlyn-demo-4-agent-onboarding.gif" width="900" alt="CAITLYN detect, dry-run, install, and uninstall workflow for Claude Code hooks">
+</p>
+
+### 5. Agent Hook Enforcement & Fail-Closed Guard Policy (v0.8.0)
+
+`caitlyn-hook` allows benign tool calls (`exit=0`), blocks prompt-injected `PreToolUse` commands (`exit=1`), and fails closed on malformed input when `guard.on_error = "block"`. ([HD MP4](https://github.com/liangzid/caitlyn/releases/download/v0.8.0/caitlyn-demo-5-hook-fail-closed.mp4))
+
+<p align="center">
+  <img src="docs/assets/demos/caitlyn-demo-5-hook-fail-closed.gif" width="900" alt="CAITLYN hook blocking prompt-injected tool calls and failing closed on malformed input">
+</p>
+
+### 6. Red-Team Self-Test & Defense Library Coverage
+
+`caitlyn synthesize --redteam` evaluates Tier 0 defense skills offline against all 244 bundled attack samples (79.5% overall, 92.9% on prompt injection, 91.3% on poisoning, 0 LLM tokens). ([HD MP4](https://github.com/liangzid/caitlyn/releases/download/v0.8.0/caitlyn-demo-6-redteam-audit.mp4))
+
+<p align="center">
+  <img src="docs/assets/demos/caitlyn-demo-6-redteam-audit.gif" width="900" alt="CAITLYN red-team self-test across 244 real attack samples">
+</p>
+
 ## Install
 
 Node.js 22.19 or newer. One command installs the latest release and puts both
