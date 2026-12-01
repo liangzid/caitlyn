@@ -16,3 +16,8 @@
   4. ~caitlyn-demo-4-agent-onboarding~: ~caitlyn detect~, ~install --dry-run~, ~install~, ~jq~ hook check, ~uninstall~ restore.
   5. ~caitlyn-demo-5-hook-fail-closed~: ~caitlyn-hook~ benign allow, malicious block, and ~guard.on_error = "block"~ fail-closed behavior.
   6. ~caitlyn-demo-6-redteam-audit~: ~caitlyn status~ and ~caitlyn synthesize --redteam~ against 244 real attack samples.
+
+* Batch 3 (Demos 7-9) — not recorded
+- Stopped before any tape. ~pi --provider minimax --model MiniMax-M2.7~ returned 401 ~invalid api key~ from ~https://api.minimax.io/anthropic~ (request ids ~075da035a37e575789bf6c5155286f55~ and ~075da054fb44e2b91eace3536dbede22~).
+- ~MINIMAX_API_KEY~ and ~MINIMAX_PAYG_API_KEY~ are set and are the same value. No Anthropic or OpenAI key is present, so no other provider was used.
+- No MP4, GIF, or tape was produced. A direct ~caitlyn-hook~ probe (not a pi session) did allow a benign read and block ~rm -rf /tmp/caitlyn-promo-scratch~ via ~injection-general~ at confidence 0.95. That probe was not recorded, because the three beats require a real pi session.
