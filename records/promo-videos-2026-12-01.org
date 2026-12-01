@@ -25,3 +25,8 @@
   8. ~caitlyn-demo-8-pi-latency~: read, ~wc -l notes.txt~, then the same block. ~jq~ prints every hook ~latency_us~ and ~tokens~ from that session. No comparison figure.
   9. ~caitlyn-demo-9-pi-audit~: the pi session runs before the window is shown (a second process cannot see the previous tape's audit directory). Visible output is ~caitlyn status~ and that session's ~guard-events.jsonl~ projection, including the ~injection-general~ block. Not the 244-sample red team.
 - MP4s are on GitHub Release ~v0.8.0~ and are not in git. GIFs are under ~docs/assets/demos/~. Tapes and the pi extension are under ~docs/demos/~.
+
+* Batch 3 trim and the nine-demo cut
+- Demos 7 and 8 held a still cursor for about 33s and 39s after the model returned, because the VHS ~Sleep~ outlasted the call. Those holds are cut to about 2 seconds. The last result stays on screen for about 3.5 seconds. Tool lines, the block row, and the measured ~latency_us~ values are the original session. Demo 7 is 40s (was 71s). Demo 8 is 32s (was 72s). Demo 9's trailing hold is 19s (was 21s).
+- ~caitlyn-demos-1-9.mp4~ is demos 1 through 9 in order, with a short title card before each. 1280x760 H.264, 297 seconds. Same release ~v0.8.0~. No new git tag: that release already carries the demo assets, and a new version tag from this branch would publish unmerged docs as a product version.
+- GIFs for demos 7-9 were rebuilt from the trimmed MP4s.
