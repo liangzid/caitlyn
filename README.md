@@ -58,6 +58,8 @@ paper experiments.
 
 All demos below are recorded from live runs of CAITLYN v0.8.0 with no mocked verdicts. Reproducible [VHS](https://github.com/charmbracelet/vhs) scripts live under [`docs/demos/`](docs/demos/).
 
+All nine demos in one cut: [caitlyn-demos-1-9.mp4](https://github.com/liangzid/caitlyn/releases/download/v0.8.0/caitlyn-demos-1-9.mp4) (4 minutes 57 seconds). Long idle holds in demos 7 and 8 are shortened. The on-screen command output is the original live session.
+
 ### 1. Runtime Prompt-Injection Guard & Privacy Protection
 
 Tier 0 blocks prompt injections in milliseconds with zero LLM tokens, while `caitlyn privacy` masks credentials and PII before data leaves the host and restores tokens locally. ([HD MP4](https://github.com/liangzid/caitlyn/releases/download/v0.8.0/caitlyn-demo-1-guard-privacy.mp4))

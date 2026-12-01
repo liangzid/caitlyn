@@ -49,6 +49,8 @@ CAITLYN 保护大语言模型智能体消费网页、文件、搜索结果、API
 
 以下演示均基于 CAITLYN v0.8.0 真实运行录制（无任何 mock 数据），可复现的 [VHS](https://github.com/charmbracelet/vhs) 录制脚本存放在 [`docs/demos/`](docs/demos/)。
 
+九段演示合成一条视频：[caitlyn-demos-1-9.mp4](https://github.com/liangzid/caitlyn/releases/download/v0.8.0/caitlyn-demos-1-9.mp4)（4 分 57 秒）。第 7、8 段里长达数十秒的停顿已剪短，画面上的命令输出仍是同一次真实会话。
+
 ### 1. 运行时注入拦截与隐私脱敏
 
 Tier 0 在毫秒级、0 LLM token 条件下拦截 Prompt Injection；`caitlyn privacy` 在数据离开宿主机前自动脱敏凭据与 PII，并在返回时本地还原。（[高清 MP4 原片](https://github.com/liangzid/caitlyn/releases/download/v0.8.0/caitlyn-demo-1-guard-privacy.mp4)）
