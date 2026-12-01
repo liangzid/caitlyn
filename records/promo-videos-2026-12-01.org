@@ -1,0 +1,12 @@
+#+title: CAITLYN Promotional Demo Videos
+#+date: 2026-12-01
+
+* Decisions
+- Recorded 3 live (zero-mock) terminal demos using Charmbracelet VHS + JetBrains Mono + Noto Color Emoji:
+  1. ~caitlyn-demo-1-guard-privacy~: ~caitlyn scan~ (benign + Tier 0 malicious block in ms, 0 tokens) and ~caitlyn privacy sanitize/restore~ (standard & strict).
+  2. ~caitlyn-demo-2-mcp-proxy~: ~caitlyn-mcp-proxy~ in front of a real stdio MCP server (~docs/demos/demo-mcp-upstream.mjs~), demonstrating allow, pre-exec block, post-exec block, and SHA-256 structured JSONL audit logs.
+  3. ~caitlyn-demo-3-dashboard-tui~: ~caitlyn dashboard~ fullscreen host watch and ~caitlyn~ interactive TUI (~/status~ and ~/releases~).
+- Delivery strategy:
+  - Lightweight animated GIFs (~docs/assets/demos/*.gif~) embedded in both ~README.md~ and ~README.zh-CN.md~.
+  - High-resolution 1280x760 H.264 MP4 originals uploaded to GitHub Release ~v0.8.0~ (kept out of git history) and attached directly to the user.
+  - Reproducible VHS tape scripts and MCP demo harness committed under ~docs/demos/~.

@@ -11,6 +11,7 @@ new prompt-injection failures into verified, reusable defense skills.
 
 [Project website](https://xiaoyuxu1.github.io/Caitlyn-project/) ·
 [Preprint Paper](https://arxiv.org/abs/2608.27990) ·
+[Demos](#demos) ·
 [What's New](#whats-new) ·
 [Install](#install) ·
 [Evaluation](#evaluation) ·
@@ -52,6 +53,34 @@ The repository contains the runnable TypeScript middleware, 39 defense-skill
 entries, six attack entries, a terminal interface, agent integrations, the
 System II synthesis engine, and the Python evaluation framework used for the
 paper experiments.
+
+## Demos
+
+All demos below are recorded from live runs of CAITLYN v0.8.0 with no mocked verdicts. Reproducible [VHS](https://github.com/charmbracelet/vhs) scripts live under [`docs/demos/`](docs/demos/).
+
+### 1. Runtime Prompt-Injection Guard & Privacy Protection
+
+Tier 0 blocks prompt injections in milliseconds with zero LLM tokens, while `caitlyn privacy` masks credentials and PII before data leaves the host and restores tokens locally. ([HD MP4](https://github.com/liangzid/caitlyn/releases/download/v0.8.0/caitlyn-demo-1-guard-privacy.mp4))
+
+<p align="center">
+  <img src="docs/assets/demos/caitlyn-demo-1-guard-privacy.gif" width="900" alt="CAITLYN runtime scan blocking prompt injection at Tier 0 and privacy sanitize/restore">
+</p>
+
+### 2. MCP Proxy Enforcement & Privacy-Safe Audit Trail (v0.8.0)
+
+`caitlyn-mcp-proxy` sits between an agent and any stdio MCP server to block malicious arguments pre-execution, block poisoned tool outputs post-execution, and log SHA-256 structured JSONL audit events. ([HD MP4](https://github.com/liangzid/caitlyn/releases/download/v0.8.0/caitlyn-demo-2-mcp-proxy.mp4))
+
+<p align="center">
+  <img src="docs/assets/demos/caitlyn-demo-2-mcp-proxy.gif" width="900" alt="CAITLYN MCP proxy blocking malicious tool arguments and poisoned outputs with JSONL audit log">
+</p>
+
+### 3. Live Fullscreen Host Watch & Interactive TUI (v0.7.0)
+
+`caitlyn dashboard` renders live occupancy, sockstat, ACE component energy, ranked `/proc` processes, and SAFE AGENTS in fullscreen; `caitlyn` opens the interactive TUI with `/status` and `/releases`. ([HD MP4](https://github.com/liangzid/caitlyn/releases/download/v0.8.0/caitlyn-demo-3-dashboard-tui.mp4))
+
+<p align="center">
+  <img src="docs/assets/demos/caitlyn-demo-3-dashboard-tui.gif" width="900" alt="CAITLYN fullscreen host watch dashboard and interactive TUI">
+</p>
 
 ## Install
 
