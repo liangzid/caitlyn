@@ -1,7 +1,7 @@
 # Demo 4: CAITLYN One-Command Agent Onboarding (detect, dry-run, install, uninstall)
 # Run from repository root: vhs docs/demos/demo-4-agent-onboarding.tape
 
-Output "/tmp/caitlyn-demo-out/caitlyn-demo-4-agent-onboarding.mp4"
+Output "docs/demos/out/caitlyn-demo-4-agent-onboarding.mp4"
 
 Set Shell "bash"
 Set FontFamily "JetBrains Mono, Noto Color Emoji"

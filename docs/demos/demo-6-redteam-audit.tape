@@ -1,7 +1,7 @@
 # Demo 6: CAITLYN Red-Team Self-Test & Defense Library Coverage
 # Run from repository root: vhs docs/demos/demo-6-redteam-audit.tape
 
-Output "/tmp/caitlyn-demo-out/caitlyn-demo-6-redteam-audit.mp4"
+Output "docs/demos/out/caitlyn-demo-6-redteam-audit.mp4"
 
 Set Shell "bash"
 Set FontFamily "JetBrains Mono, Noto Color Emoji"

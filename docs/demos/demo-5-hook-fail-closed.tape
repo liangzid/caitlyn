@@ -1,7 +1,7 @@
 # Demo 5: CAITLYN Hook Enforcement & Fail-Closed Guard Policy (v0.8.0)
 # Run from repository root: vhs docs/demos/demo-5-hook-fail-closed.tape
 
-Output "/tmp/caitlyn-demo-out/caitlyn-demo-5-hook-fail-closed.mp4"
+Output "docs/demos/out/caitlyn-demo-5-hook-fail-closed.mp4"
 
 Set Shell "bash"
 Set FontFamily "JetBrains Mono, Noto Color Emoji"
