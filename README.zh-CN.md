@@ -9,6 +9,7 @@
 面向多种智能体的安全中间件：在运行时检查不可信内容，并将新出现的提示注入失效样本转化为经过验证、可复用的防御技能。
 
 [项目网站](https://xiaoyuxu1.github.io/Caitlyn-project/) ·
+[演示视频](#演示视频) ·
 [What's New](#whats-new) ·
 [安装](#安装) ·
 [评测](#评测) ·
@@ -43,6 +44,34 @@
 CAITLYN 保护大语言模型智能体消费网页、文件、搜索结果、API 响应、用户后续输入和 Model Context Protocol（MCP）工具输出时的信任边界。其核心思想是将安全控制表示为一组可执行技能，使这些技能能够被检查、测试、版本化，并在部署后持续扩展。
 
 本仓库包含可运行的 TypeScript 中间件、39 个防御技能条目、6 个攻击条目、终端界面、智能体集成、System II 合成引擎，以及论文实验使用的 Python 评测框架。
+
+## 演示视频
+
+以下演示均基于 CAITLYN v0.8.0 真实运行录制（无任何 mock 数据），可复现的 [VHS](https://github.com/charmbracelet/vhs) 录制脚本存放在 [`docs/demos/`](docs/demos/)。
+
+### 1. 运行时注入拦截与隐私脱敏
+
+Tier 0 在毫秒级、0 LLM token 条件下拦截 Prompt Injection；`caitlyn privacy` 在数据离开宿主机前自动脱敏凭据与 PII，并在返回时本地还原。（[高清 MP4 原片](https://github.com/liangzid/caitlyn/releases/download/v0.8.0/caitlyn-demo-1-guard-privacy.mp4)）
+
+<p align="center">
+  <img src="docs/assets/demos/caitlyn-demo-1-guard-privacy.gif" width="900" alt="CAITLYN 运行时注入拦截与隐私脱敏演示">
+</p>
+
+### 2. MCP Proxy 工具调用防护与隐私安全审计（v0.8.0）
+
+`caitlyn-mcp-proxy` 代理智能体与 stdio MCP Server 之间的调用，在执行前拦截恶意参数、在返回前拦截被投毒的工具输出，并落盘仅含 SHA-256 摘要的结构化 JSONL 审计日志。（[高清 MP4 原片](https://github.com/liangzid/caitlyn/releases/download/v0.8.0/caitlyn-demo-2-mcp-proxy.mp4)）
+
+<p align="center">
+  <img src="docs/assets/demos/caitlyn-demo-2-mcp-proxy.gif" width="900" alt="CAITLYN MCP Proxy 执行前后拦截与审计日志演示">
+</p>
+
+### 3. 全屏主机实时监控与交互式终端（v0.7.0）
+
+`caitlyn dashboard` 全屏实时展示系统占用、sockstat、ACE 组件能量、`/proc` 进程排行与 SAFE AGENTS 面板；`caitlyn` 启动交互式 TUI，支持 `/status` 防御库总览与 `/releases` 更新日志。（[高清 MP4 原片](https://github.com/liangzid/caitlyn/releases/download/v0.8.0/caitlyn-demo-3-dashboard-tui.mp4)）
+
+<p align="center">
+  <img src="docs/assets/demos/caitlyn-demo-3-dashboard-tui.gif" width="900" alt="CAITLYN 全屏主机监控与交互式 TUI 演示">
+</p>
 
 ## 安装
 
