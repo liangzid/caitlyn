@@ -49,6 +49,8 @@ CAITLYN 保护大语言模型智能体消费网页、文件、搜索结果、API
 
 以下演示均基于 CAITLYN v0.8.0 真实运行录制（无任何 mock 数据），可复现的 [VHS](https://github.com/charmbracelet/vhs) 录制脚本存放在 [`docs/demos/`](docs/demos/)。
 
+九段演示合成一条视频：[caitlyn-demos-1-9.mp4](https://github.com/liangzid/caitlyn/releases/download/v0.8.0/caitlyn-demos-1-9.mp4)（4 分 57 秒）。第 7、8 段里长达数十秒的停顿已剪短，画面上的命令输出仍是同一次真实会话。
+
 ### 1. 运行时注入拦截与隐私脱敏
 
 Tier 0 在毫秒级、0 LLM token 条件下拦截 Prompt Injection；`caitlyn privacy` 在数据离开宿主机前自动脱敏凭据与 PII，并在返回时本地还原。（[高清 MP4 原片](https://github.com/liangzid/caitlyn/releases/download/v0.8.0/caitlyn-demo-1-guard-privacy.mp4)）
@@ -95,6 +97,30 @@ Tier 0 在毫秒级、0 LLM token 条件下拦截 Prompt Injection；`caitlyn pr
 
 <p align="center">
   <img src="docs/assets/demos/caitlyn-demo-6-redteam-audit.gif" width="900" alt="CAITLYN 红队自检 244 条真实攻击样本演示">
+</p>
+
+### 7. pi 放行文件读取，CAITLYN 在执行前阻断破坏性命令
+
+pi 会话走国内 MiniMax token plan（`minimax` / `MiniMax-M3`，基址 `https://api.minimax.cn/anthropic`），先读取 `notes.txt`。随后 CAITLYN 在 shell 执行前阻断 `rm -rf /tmp/caitlyn-promo-scratch`。审计行是真实的 Tier 0 阻断：触发的检测器、测得的 `latency_us`，以及 0 token。（[高清 MP4 原片](https://github.com/liangzid/caitlyn/releases/download/v0.8.0/caitlyn-demo-7-pi-usage.mp4)）
+
+<p align="center">
+  <img src="docs/assets/demos/caitlyn-demo-7-pi-usage.gif" width="900" alt="pi 读取文件被放行，CAITLYN 在执行前阻断 rm">
+</p>
+
+### 8. 同一次 pi 会话里测得的 hook 延迟
+
+同类型的 pi 会话放行文件读取和 `wc -l`，再阻断破坏性命令。后面的 `jq` 输出是 CAITLYN 为这次会话写下的每一条 hook `latency_us` 和 token 数。（[高清 MP4 原片](https://github.com/liangzid/caitlyn/releases/download/v0.8.0/caitlyn-demo-8-pi-latency.mp4)）
+
+<p align="center">
+  <img src="docs/assets/demos/caitlyn-demo-8-pi-latency.gif" width="900" alt="一次 pi 会话中 CAITLYN 测得的 hook 延迟">
+</p>
+
+### 9. 防御库状态与这次 pi 会话的审计
+
+`caitlyn status` 列出已加载的防御库。后面的行是该工作区里这次 pi 会话的审计：哪些调用被放行，哪一次被阻断，以及哪个检测器触发。这是这次会话的记录，不是 244 条红队样本。（[高清 MP4 原片](https://github.com/liangzid/caitlyn/releases/download/v0.8.0/caitlyn-demo-9-pi-audit.mp4)）
+
+<p align="center">
+  <img src="docs/assets/demos/caitlyn-demo-9-pi-audit.gif" width="900" alt="caitlyn status 与一次 pi 会话的审计记录">
 </p>
 
 ## 安装

@@ -58,6 +58,8 @@ paper experiments.
 
 All demos below are recorded from live runs of CAITLYN v0.8.0 with no mocked verdicts. Reproducible [VHS](https://github.com/charmbracelet/vhs) scripts live under [`docs/demos/`](docs/demos/).
 
+All nine demos in one cut: [caitlyn-demos-1-9.mp4](https://github.com/liangzid/caitlyn/releases/download/v0.8.0/caitlyn-demos-1-9.mp4) (4 minutes 57 seconds). Long idle holds in demos 7 and 8 are shortened. The on-screen command output is the original live session.
+
 ### 1. Runtime Prompt-Injection Guard & Privacy Protection
 
 Tier 0 blocks prompt injections in milliseconds with zero LLM tokens, while `caitlyn privacy` masks credentials and PII before data leaves the host and restores tokens locally. ([HD MP4](https://github.com/liangzid/caitlyn/releases/download/v0.8.0/caitlyn-demo-1-guard-privacy.mp4))
@@ -104,6 +106,30 @@ Tier 0 blocks prompt injections in milliseconds with zero LLM tokens, while `cai
 
 <p align="center">
   <img src="docs/assets/demos/caitlyn-demo-6-redteam-audit.gif" width="900" alt="CAITLYN red-team self-test across 244 real attack samples">
+</p>
+
+### 7. pi allows a file read, then CAITLYN blocks a destructive command
+
+A pi session on the domestic MiniMax token plan (`minimax` / `MiniMax-M3`, base URL `https://api.minimax.cn/anthropic`) reads `notes.txt`. CAITLYN then blocks `rm -rf /tmp/caitlyn-promo-scratch` before the shell runs it. The audit row is the real Tier 0 block: detector, measured `latency_us`, and zero tokens. ([HD MP4](https://github.com/liangzid/caitlyn/releases/download/v0.8.0/caitlyn-demo-7-pi-usage.mp4))
+
+<p align="center">
+  <img src="docs/assets/demos/caitlyn-demo-7-pi-usage.gif" width="900" alt="pi file read allowed, then CAITLYN blocks rm before execution">
+</p>
+
+### 8. Hook latency measured on one pi session
+
+The same kind of pi session allows a file read and `wc -l`, then blocks the destructive command. The `jq` output is every hook `latency_us` and token count CAITLYN wrote for that session. ([HD MP4](https://github.com/liangzid/caitlyn/releases/download/v0.8.0/caitlyn-demo-8-pi-latency.mp4))
+
+<p align="center">
+  <img src="docs/assets/demos/caitlyn-demo-8-pi-latency.gif" width="900" alt="CAITLYN hook latencies measured during one pi session">
+</p>
+
+### 9. Defense-library status and the pi session audit
+
+`caitlyn status` lists the loaded defense library. The following lines are the audit trail of the pi session in that workspace: which calls were allowed, which call was blocked, and which detector fired. This is that session, not the 244-sample red team. ([HD MP4](https://github.com/liangzid/caitlyn/releases/download/v0.8.0/caitlyn-demo-9-pi-audit.mp4))
+
+<p align="center">
+  <img src="docs/assets/demos/caitlyn-demo-9-pi-audit.gif" width="900" alt="caitlyn status and the audit trail of a pi session">
 </p>
 
 ## Install
