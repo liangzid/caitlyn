@@ -8,7 +8,7 @@
 
 面向多种智能体的安全中间件：在运行时检查不可信内容，并将新出现的提示注入失效样本转化为经过验证、可复用的防御技能。
 
-[项目网站](https://xiaoyuxu1.github.io/Caitlyn-project/) ·
+[项目网站](https://liangzid.github.io/page_caitlyn/) ·
 [演示视频](#演示视频) ·
 [What's New](#whats-new) ·
 [安装](#安装) ·

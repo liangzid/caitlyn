@@ -9,7 +9,7 @@
 Agent-agnostic middleware that inspects untrusted content at runtime and turns
 new prompt-injection failures into verified, reusable defense skills.
 
-[Project website](https://xiaoyuxu1.github.io/Caitlyn-project/) ·
+[Project website](https://liangzid.github.io/page_caitlyn/) ·
 [Preprint Paper](https://arxiv.org/abs/2608.27990) ·
 [Demos](#demos) ·
 [What's New](#whats-new) ·
