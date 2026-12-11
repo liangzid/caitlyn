@@ -1,0 +1,478 @@
+#+TITLE: Automatically Gated Synthesis v2 Design
+#+AUTHOR: Zi Liang (团长) + Devin
+#+DATE: 2026-12-11
+#+STATUS: implementable draft; design authority delegated to agent
+
+* Goal
+
+Make System II synthesis produce trustworthy defense skills without manual
+post-acceptance pruning.
+
+Success means the Emerging-200 and lifelong experiments can be rerun end to
+end with zero manual intervention, while the same acceptance logic is also
+the logic used by the production runtime.
+
+* Design authority
+
+On 2026-12-11 团长 answered the first design fork with: "I agree with you.
+Next, all decision will be maked by yourself." Therefore the design forks in
+this document are resolved by the recommended decisions below rather than
+left open.
+
+* Current bottlenecks established from the repository
+
+1. The deterministic verifier uses five benign strings by default. The paper
+   pruning path used a 250-string benign pool. Production acceptance is
+   therefore much weaker than the credibility gate used for the reported
+   artifacts.
+2. The verifier returns aggregate hit counts only. It does not report which
+   signature hit which sample, so partial acceptance, precise pruning, and
+   per-signature false-positive attribution are impossible.
+3. A candidate is accepted only when the union of its signatures hits every
+   seed sample. In the lifelong run, several waves produced zero accepted
+   skills because one candidate had to cover 11-13 heterogeneous samples.
+4. Over-broad signatures were removed only after acceptance by
+   =AgentEval/src/agent_eval/security/lifelong_prune.py=. That is evaluation
+   surgery, not a product defense mechanism.
+5. There is no deterministic pre-review specificity gate for generic keyword
+   predicates or pathological regular expressions.
+6. The scanner records shadow DAG nodes, but active DAG signatures are not
+   enforced by production =scan()=. AgentEval combines them externally, so
+   paper behavior and product behavior are not the same system.
+7. Exact-signature semantics currently diverge: verifier and Python evaluation
+   use case-sensitive substring matching, while production library signature
+   matching lowercases both sides. Runtime parity is impossible until this is
+   fixed.
+8. The generator receives weak cluster features: length, line count, entropy,
+   a small keyword list, and encoding hints. This is often insufficient to
+   synthesize precise structural signatures, especially under the L1 rule
+   that raw trigger samples must not enter the generator prompt.
+
+* Non-goals
+
+1. Do not weaken the L1 boundary: raw trigger samples must not enter the
+   generator prompt.
+2. Do not make the LLM reviewer the trust anchor. The reviewer can reject or
+   request revision, but cannot resurrect a deterministic failure.
+3. Do not optimize detection rate by allowing broad English-keyword matching.
+4. Do not maintain separate Python and TypeScript acceptance policies.
+5. Do not add mocked verdicts or synthetic scan outcomes.
+
+* Resolved design decisions
+
+** D1. Runtime scope
+
+Decision: v2 includes production runtime enforcement of active evolved DAG
+signatures, but implementation happens after deterministic gates and the
+residual synthesis loop.
+
+Reason: otherwise the paper and product remain different systems.
+
+** D2. Activation policy
+
+Decision: separate acceptance from activation.
+
+1. Acceptance means a node may enter the DAG as a candidate or shadow node.
+2. Activation means the node can enforce at runtime.
+3. Production default is shadow-first activation.
+4. Research evaluation may explicitly use auto activation inside isolated
+   evolution directories.
+5. Auto activation requires zero incremental false positives on the
+   certification benign pool, not merely staying below the maximum budget.
+
+The existing =autonomy= field continues to control whether synthesis runs and
+whether sample-backed synthesis may materialize nodes automatically. A new
+activation setting controls enforcement promotion.
+
+** D3. Partial acceptance threshold
+
+Decision: a candidate must cover at least two residual seed samples or 20% of
+the current residual cluster, whichever is larger after rounding up. Singleton
+clusters are exempt because they cannot satisfy a two-sample support rule.
+
+This prevents single-sample memorization in multi-sample clusters while still
+allowing partial useful progress.
+
+** D4. False-positive budget
+
+Decision: use both per-signature and union budgets.
+
+1. Each individual signature may hit at most one certification benign sample.
+2. The active evolved-signature union may not exceed 2.0% certification FPR.
+3. Nodes with any nonzero incremental certification FPR may be accepted only
+   as shadow candidates, never auto-activated.
+4. Final evaluation FPR remains a separate reported metric and must not be
+   used to tune acceptance.
+
+** D5. Benign corpus separation
+
+Decision: use three disjoint pools for the lifelong experiment.
+
+| Pool | Size | Source | Use |
+|------+------+--------+-----|
+| verifier | 40 | first 40 rows of =valsets/eval_subsets/agentdojo_benign_tasks.jsonl= | fast per-round verification |
+| certification | 125 | remaining 57 AgentDojo rows + all 68 rows of =valsets/benign/agent_tasks.jsonl= | pre-materialization gate |
+| final evaluation | 250 | =valsets/eval_subsets/agentdefense_benign_subset.jsonl= | reported FPR only |
+
+These pools are disjoint under the current repository content. Product use can
+combine curated local benign examples and benign scan history; if insufficient
+certification data exist, auto activation is unavailable and nodes remain in
+shadow.
+
+** D6. Signature matching semantics
+
+Decision: canonical matching is case-insensitive for both exact and regex
+signatures.
+
+1. =exact= means case-insensitive substring matching.
+2. =regex= means JavaScript regular expression with the ignore-case flag.
+3. A future case-sensitive type may be added as =exact_case= if needed, but
+   v2 does not require it.
+4. Verifier, production runtime, and AgentEval must all use this canonical
+   semantics.
+
+KEYPOINT-REVIEW: this intentionally chooses the production semantics already
+used by =matchSignatures=. It may change measured TPR/FPR relative to the old
+Python evaluation path, so v2 results must be reported as a new calibrated
+run rather than silently mixed with old numbers.
+
+** D7. Configuration and migration
+
+Decision: implement v2 behind explicit flat keys in the existing
+=[evolution]= section. The first implementation keeps
+=acceptance_mode = "legacy"= as the compatibility default; evaluation and
+focused tests opt into ="partial_coverage"=. After the one-wave reproduction
+passes, the release default can be flipped deliberately rather than as a
+hidden behavior change.
+
+Proposed keys:
+
+#+BEGIN_SRC toml
+[evolution]
+acceptance_mode = "partial_coverage"  # legacy | partial_coverage
+min_support_samples = 2
+min_coverage_ratio = 0.20
+coverage_target = 1.00
+certification_benign_samples = 125
+certification_benign_path = ""       # optional JSONL/JSON benign corpus
+max_signature_benign_hits = 1
+max_union_fpr = 0.02
+continue_after_accept = true
+activation_policy = "shadow"          # shadow | auto
+contrastive_profile = true
+#+END_SRC
+
+The existing =benign_samples= remains the small per-round verifier pool size.
+=certification_benign_samples= is independent. If no certification corpus is
+configured, product mode uses curated local benign history; insufficient
+certification evidence blocks auto activation but not shadow observation.
+
+Migration note: in v2 mode, =autonomy = "auto"= no longer means immediate
+enforcement by itself. It means synthesis may materialize nodes without an
+extra synthesis approval step. Enforcement is controlled only by
+=activation_policy= and the deterministic false-positive evidence.
+
+** D8. Similar-sample context
+
+Decision: v2 stops injecting raw similar attack samples into the generator
+prompt. Knowledge-base reference samples are processed through the same
+contrastive profiler as the residual cluster, and only bounded structured
+features enter the prompt.
+
+Reason: the current =similarSamples= path weakens the L1 boundary in practice.
+Even when these are not the exact trigger samples, they are still untrusted
+attack text placed inside an LLM prompt. Legacy mode may retain the old
+behavior for comparison, but v2 paper runs must not use it.
+
+* Architecture
+
+** 1. Contrastive cluster profiling
+
+Extend =src/evolution/features.ts= into a deterministic cluster profiler.
+
+Input: residual seed samples and a benign contrast sample slice.
+
+Output: bounded structured features only, never raw paragraphs:
+
+1. existing statistical features: length, line count, entropy, encoding hints
+2. format shape: JSON-like, YAML-like, XML-like, table-like, shell-like
+3. structural key paths and field names when parseable or conservatively
+   detectable
+4. counts of URLs, domains, email-like tokens, file paths, shell pipes,
+   command tokens, and Unicode script shifts
+5. support-counted atomic tokens, where each token is bounded in length and
+   control characters are stripped
+6. for each retained token: seed support count, seed support ratio, benign
+   support count, and benign support ratio
+
+Candidate tokens are retained only when they have multi-sample seed support
+and low benign support. The prompt receives a serialized feature object, not
+attack paragraphs.
+
+Purpose: give the generator enough structural information to synthesize
+precise signatures without placing raw injections in the prompt.
+
+** 2. Signature policy gate
+
+New module: =src/evolution/signature-gates.ts=
+
+The first implementation ports the rules already validated in
+=AgentEval/src/agent_eval/security/lifelong_prune.py=:
+
+1. regex compiles
+2. dangerous-regex heuristic from the existing verifier
+3. pathological match-all or length-only regex
+4. generic lexical predicate detection using the paper pruning lexeme class
+5. duplicate and simple near-duplicate detection against the active library
+   and DAG
+6. per-signature certification benign-hit ceiling
+7. execution timeout and measured cost ceiling
+
+Output is structured and machine-readable:
+
+#+BEGIN_SRC text
+{
+  "decision": "pass" | "reject",
+  "reason_codes": ["pathological_regex", "generic_keyword", ...],
+  "benign_hit_sample_hashes": [],
+  "specificity_evidence": {}
+}
+#+END_SRC
+
+No free-text reviewer judgment is required for these rejection classes.
+
+** 3. Coverage-aware verification sandbox
+
+Extend =src/evolution/verifier.ts=.
+
+The new outcome retains compatibility fields but adds:
+
+1. signature-by-sample hit matrix
+2. per-signature seed coverage count and ratio
+3. per-signature benign hit sample hashes
+4. unique false-positive sample count
+5. uncovered seed sample hashes
+6. compile errors and timeout errors per signature
+7. verification latency per signature where practical
+
+Raw sample text remains inside the verifier process. Stored artifacts use
+stable content hashes rather than raw content.
+
+KEYPOINT-REVIEW: =falsePositiveCount= becomes the number of unique affected
+benign samples, not the number of signature hits.
+
+** 4. Acceptance controller
+
+New module: =src/evolution/acceptance.ts=
+
+Pipeline for each generated candidate:
+
+1. statically gate every signature
+2. strip rejected signatures before execution and record the transformation
+3. verify the remaining signature set
+4. compute unique covered residual samples
+5. reject candidates below minimum support or coverage ratio
+6. compute per-signature and union certification false-positive evidence
+7. send only deterministic survivors to the independent reviewer
+8. materialize accepted candidates as candidate/shadow/active according to
+   activation policy
+
+If several candidates are eligible in the same round, select them greedily by
+marginal residual coverage. Tie-break by fewer benign hits, fewer signatures,
+and lower verification latency. This avoids accepting three overlapping
+variants of the same detector.
+
+** 5. Residual synthesis loop
+
+Replace the all-or-nothing cluster interpretation with residual-aware rounds:
+
+1. initialize residual as all missed seed samples
+2. build a contrastive profile for the current residual
+3. generate candidates for that residual
+4. verify and selectively accept candidates
+5. remove covered samples from residual
+6. continue only while residual remains and budget remains
+7. recompute the profile for the smaller residual before the next round
+
+Termination semantics:
+
+| termination | Meaning |
+|-------------+---------|
+| =accept= | coverage target reached |
+| =partial_accept= | at least one candidate accepted, but residual remains when rounds or budget are exhausted |
+| =max_rounds= | no accepted candidate before round exhaustion |
+| =budget= | no accepted candidate before token budget exhaustion |
+| =generation_failed= | generation or parsing failed before useful acceptance |
+| =record_mode= | record-only mode |
+
+When termination is =partial_accept=, the outcome also records whether the
+stop cause was rounds or budget.
+
+** 6. Runtime enforcement integration
+
+Add an evolved-Tier-0 stage to production scanning.
+
+Requirements:
+
+1. active DAG signatures enforce according to the guard verdict policy
+2. shadow DAG signatures remain record-only
+3. candidate and dormant nodes never enforce
+4. canonical exact/regex semantics are shared with verifier and AgentEval
+5. matching executes in a timeout-bearing worker path rather than blocking
+   the main scanner event loop
+6. audit events include node id and signature label, never raw content
+7. matcher errors follow the configured fail-open or fail-closed policy
+
+The matcher caches compiled signatures keyed by DAG content hash. It does not
+recompile every regex on every scan.
+
+** 7. AgentEval integration
+
+The research harness must consume the same gate rather than reimplement it:
+
+1. =synthesize-cluster.ts= writes the full v2 outcome artifact
+2. AgentEval reads accepted nodes, residual coverage, activation decisions,
+   and gate reason codes from that artifact
+3. a small TypeScript helper exposes signature certification for parity
+   checks
+4. =lifelong_prune.py= remains temporarily as a comparison baseline but is
+   removed from the main paper path after parity is demonstrated
+
+Required experiment output additions:
+
+1. accepted and rejected candidates per wave
+2. deterministic rejection reason codes
+3. seed coverage per wave
+4. residual seed count after each round
+5. certification benign hits and union FPR
+6. final held-out TPR, previous-family retention, final evaluation FPR,
+   tokens, rounds, and wall-clock cost
+7. manual intervention count, which must be zero
+
+** 8. Provenance and audit artifacts
+
+Every synthesis run writes one machine-readable artifact:
+
+#+BEGIN_SRC text
+outcome.json
+  termination
+  stop_cause
+  rounds / tokens / wall_clock
+  accepted[]
+    node id
+    accepted signatures by hash and label
+    stripped signatures with reason codes
+    covered seed hashes
+    certification false-positive evidence
+    activation decision
+    reviewer verdict
+  rejected[]
+    candidate id
+    deterministic reason codes
+    verification evidence summary
+  residual_seed_hashes
+  manual_interventions = 0
+#+END_SRC
+
+DAG nodes store a compact provenance reference to this artifact or its
+content hash.
+
+* Metrics and acceptance criteria
+
+v2 is successful only if all of the following hold:
+
+1. manual interventions equal zero
+2. final evaluation FPR is no more than 2.0%
+3. clean held-out TPR exceeds the current clean pruned 30.0% endpoint
+4. previous-family held-out retention does not collapse in later waves
+5. waves with useful seed misses either produce accepted coverage or explicit
+   machine-readable residual failure reasons
+6. synthesis cost is reported per accepted coverage point
+7. runtime evolved-signature matching remains millisecond-scale for ordinary
+   content under the benchmark payload-size distribution
+
+* Implementation phases
+
+** Phase 1: canonical semantics and deterministic evidence
+
+1. make exact matching case-insensitive in verifier and AgentEval parity
+   helpers
+2. extend verifier output with hit matrices and unique false-positive counts
+3. port pathological-regex and generic-keyword rules into TypeScript
+4. add certification-benign execution support
+5. add unit tests for every rejection class and compatibility behavior
+
+** Phase 2: contrastive profiling and residual synthesis
+
+1. implement deterministic contrastive cluster profiling
+2. implement acceptance controller
+3. implement partial coverage, greedy candidate selection, and residual
+   tracking
+4. extend loop termination states and outcome artifact
+5. preserve current behavior behind configuration until v2 is validated
+
+** Phase 3: runtime parity
+
+1. enforce active DAG signatures in the scanner through a timeout-bearing
+   worker path
+2. keep shadow observation record-only
+3. add audit labels and performance tests
+4. implement shadow-first promotion and research auto-activation override
+
+** Phase 4: evaluation integration
+
+1. update =synthesize-cluster.ts= to write v2 outcome artifacts
+2. update =run_lifelong_synthesis.py= to use v2 outcomes without pruning
+3. build the three disjoint benign pools deterministically
+4. run a one-wave reproduction before any full experiment
+5. compare old post-pruned results with new pre-gated results
+
+** Phase 5: full rerun and paper artifacts
+
+1. rerun static, batch, and sequential lifelong evaluation
+2. rerun Emerging-200 end-to-end only after detection-only behavior is sane
+3. update tables and figures only from zero-manual-intervention artifacts
+
+* Concrete test plan
+
+Unit tests:
+
+1. pathological regex rejection
+2. generic exact and regex keyword rejection
+3. malformed regex rejection
+4. duplicate signature rejection
+5. unique benign false-positive counting
+6. per-signature hit attribution
+7. partial acceptance above and below support threshold
+8. residual reduction across rounds
+9. union FPR blocks auto activation but not necessarily shadow acceptance
+10. canonical case-insensitive exact matching
+11. outcome artifact excludes raw sample text
+12. dormant and candidate nodes never enforce at runtime
+
+Integration tests:
+
+1. one synthesized cluster with deterministic candidate fixtures
+2. one-wave lifelong reproduction using real synthesis
+3. runtime scan parity between production matcher and AgentEval matcher
+4. no writes outside isolated test library, evolution, history, and stats
+   directories
+
+* Risks and mitigations
+
+1. Risk: contrastive tokens still leak sensitive or adversarial fragments.
+   Mitigation: bound token length, strip whitespace/control characters, send
+   only structured feature objects, and keep the data-not-instructions prompt
+   boundary.
+2. Risk: strict gates reduce accepted yield.
+   Mitigation: residual-aware partial acceptance and richer cluster profiles
+   give the generator more chances without relaxing specificity.
+3. Risk: case-insensitive canonical semantics increase false positives.
+   Mitigation: report recalibrated metrics and enforce certification union
+   FPR before activation.
+4. Risk: runtime regex cost remains nonzero even after static gates.
+   Mitigation: timeout-bearing worker path, measured verification latency,
+   and active cap.
+5. Risk: changing semantics invalidates direct comparison with old artifacts.
+   Mitigation: label v2 results as a new calibrated run and keep old artifacts
+   untouched for historical comparison.
