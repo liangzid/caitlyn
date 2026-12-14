@@ -122,6 +122,18 @@ describe("inspectEvolutionDag", () => {
     }
   });
 
+  it("keeps active enforcement when active evidence is corrupt", () => {
+    writeNodes([makeNode()]);
+    const nodesPath = path.join(dir, "nodes.json");
+    const raw = JSON.parse(fs.readFileSync(nodesPath, "utf-8"));
+    delete raw.nodes[0].evidence;
+    fs.writeFileSync(nodesPath, JSON.stringify(raw), "utf-8");
+
+    const inspection = inspectEvolutionDag("prefix needle token suffix");
+    expect(inspection.activeResults).toHaveLength(1);
+    expect(inspection.activeResults[0].defense_skill_id).toBe("evolved:evolved-1");
+  });
+
   it("keeps active enforcement when shadow evidence is corrupt", () => {
     writeNodes([
       makeNode(),

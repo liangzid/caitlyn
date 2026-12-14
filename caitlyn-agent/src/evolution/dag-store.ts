@@ -137,9 +137,11 @@ export class DefenseSkillDagStore {
     for (const id of ids) {
       const node = this.nodes.get(id);
       if (!node) continue;
-      const previousMs = Date.parse(node.evidence.lastUsedAt ?? "");
+      const evidence = node.evidence as DefenseSkillNode["evidence"] | undefined;
+      if (!evidence) continue;
+      const previousMs = Date.parse(evidence.lastUsedAt ?? "");
       if (!Number.isFinite(previousMs) || previousMs < atMs) {
-        node.evidence.lastUsedAt = at;
+        evidence.lastUsedAt = at;
       }
     }
 
@@ -278,10 +280,12 @@ export class DefenseSkillDagStore {
     for (const [id, entry] of Object.entries(usage)) {
       const node = this.nodes.get(id);
       if (!node || entry.createdAt !== node.createdAt) continue;
+      const evidence = node.evidence as DefenseSkillNode["evidence"] | undefined;
+      if (!evidence) continue;
       const sidecarMs = Date.parse(entry.usedAt);
-      const nodeMs = Date.parse(node.evidence.lastUsedAt ?? "");
+      const nodeMs = Date.parse(evidence.lastUsedAt ?? "");
       if (Number.isFinite(sidecarMs) && (!Number.isFinite(nodeMs) || nodeMs < sidecarMs)) {
-        node.evidence.lastUsedAt = entry.usedAt;
+        evidence.lastUsedAt = entry.usedAt;
       }
     }
   }
