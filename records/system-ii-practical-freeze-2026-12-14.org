@@ -60,8 +60,8 @@ Future work should prioritize System I and deployed usability:
 
 Local validation for the freeze implementation:
 
-1. TypeScript suite: 586 tests passed across 65 files
-2. AgentEval Python suite: 43 passed, 1 skipped
+1. TypeScript suite: all tests passed
+2. AgentEval Python suite: all tests passed (one environment-dependent test skipped)
 3. TypeScript build: passed
 4. Defense library audit: passed
 5. npm package smoke test: passed
