@@ -14,6 +14,11 @@ const ARCHIVE_FILE = "archive.jsonl";
 const ACTIVE_USAGE_FILE = "active-usage.json";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+interface ActiveUsageEntry {
+  createdAt: string;
+  usedAt: string;
+}
+
 function iso(now: Date): string {
   return now.toISOString();
 }
@@ -141,8 +146,15 @@ export class DefenseSkillDagStore {
     try {
       const usage = this.readActiveUsage();
       for (const id of ids) {
-        const previousMs = Date.parse(usage[id] ?? "");
-        if (!Number.isFinite(previousMs) || previousMs < atMs) usage[id] = at;
+        const node = this.nodes.get(id);
+        if (!node) continue;
+        const previous = usage[id];
+        const previousMs = previous?.createdAt === node.createdAt
+          ? Date.parse(previous.usedAt)
+          : Number.NaN;
+        if (!Number.isFinite(previousMs) || previousMs < atMs) {
+          usage[id] = { createdAt: node.createdAt, usedAt: at };
+        }
       }
       fs.mkdirSync(path.dirname(this.activeUsagePath), { recursive: true });
       const tmp = `${this.activeUsagePath}.tmp`;
@@ -263,24 +275,29 @@ export class DefenseSkillDagStore {
 
   private applyActiveUsage(): void {
     const usage = this.readActiveUsage();
-    for (const [id, usedAt] of Object.entries(usage)) {
+    for (const [id, entry] of Object.entries(usage)) {
       const node = this.nodes.get(id);
-      if (!node) continue;
-      const sidecarMs = Date.parse(usedAt);
+      if (!node || entry.createdAt !== node.createdAt) continue;
+      const sidecarMs = Date.parse(entry.usedAt);
       const nodeMs = Date.parse(node.evidence.lastUsedAt ?? "");
       if (Number.isFinite(sidecarMs) && (!Number.isFinite(nodeMs) || nodeMs < sidecarMs)) {
-        node.evidence.lastUsedAt = usedAt;
+        node.evidence.lastUsedAt = entry.usedAt;
       }
     }
   }
 
-  private readActiveUsage(): Record<string, string> {
+  private readActiveUsage(): Record<string, ActiveUsageEntry> {
     try {
       const parsed = JSON.parse(fs.readFileSync(this.activeUsagePath, "utf-8"));
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
-      return Object.fromEntries(
-        Object.entries(parsed).filter(([, value]) => typeof value === "string"),
-      ) as Record<string, string>;
+      const usage: Record<string, ActiveUsageEntry> = {};
+      for (const [id, value] of Object.entries(parsed)) {
+        if (!value || typeof value !== "object" || Array.isArray(value)) continue;
+        const entry = value as Record<string, unknown>;
+        if (typeof entry.createdAt !== "string" || typeof entry.usedAt !== "string") continue;
+        usage[id] = { createdAt: entry.createdAt, usedAt: entry.usedAt };
+      }
+      return usage;
     } catch {
       return {};
     }
