@@ -1125,6 +1125,8 @@ export interface ScanOptions {
   skipTier0?: boolean;
   /** Return after Tier 0 and never call the LLM. */
   skipTier1?: boolean;
+  /** Disable scan-time evolution DAG enforcement and shadow observation. */
+  skipEvolution?: boolean;
   tier0TimeoutMs?: number;
   escalationPolicy?: EscalationPolicy;
   fastDetectorIds?: string[];
@@ -1158,8 +1160,10 @@ export async function scan(options: ScanOptions): Promise<ScanResult> {
     ? { results: [] as ScriptResult[], malicious: false }
     : await runTier0(options.defenseSkills, options.content, options.tier0TimeoutMs);
   let evolutionInspection: EvolutionDagInspection = { activeResults: [] };
-  if (options.skipTier0) recordShadowScans(options.content);
-  else evolutionInspection = inspectEvolutionDag(options.content);
+  if (!options.skipEvolution) {
+    if (options.skipTier0) recordShadowScans(options.content);
+    else evolutionInspection = inspectEvolutionDag(options.content);
+  }
   const evolvedResults = evolutionInspection.activeResults;
   const t0 = {
     results: [...baseTier0.results, ...evolvedResults],

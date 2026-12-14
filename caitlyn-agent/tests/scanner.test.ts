@@ -622,6 +622,20 @@ describe("scan() evolved DAG enforcement", () => {
     const dag = JSON.parse(fs.readFileSync(path.join(dir, "nodes.json"), "utf-8"));
     expect(dag.nodes[0].evidence.hits).toBe(0);
   });
+
+  it("does not enforce evolved DAG signatures when evolution is disabled", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "caitlyn-scan-dag-"));
+    writeActiveDag(dir);
+    const result = await withEvolutionDir(dir, () => scan({
+      defenseSkills: [],
+      attacks: [],
+      content: "prefix needle token suffix",
+      skipEvolution: true,
+      llmCall: async () => "benign 0.1",
+    }));
+    expect(result.verdict).toBe("benign");
+    expect(result.script_results.some((r) => r.defense_skill_id === "evolved:evolved-scan-test")).toBe(false);
+  });
 });
 
 describe("scan() cost accounting", () => {
