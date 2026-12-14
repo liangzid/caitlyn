@@ -604,7 +604,7 @@ describe("scan() evolved DAG enforcement", () => {
     expect(result.tier).toBe(0);
     expect(result.script_results.some((r) => r.defense_skill_id === "evolved:evolved-scan-test")).toBe(true);
     const dag = JSON.parse(fs.readFileSync(path.join(dir, "nodes.json"), "utf-8"));
-    expect(dag.nodes[0].evidence.hits).toBe(1);
+    expect(dag.nodes[0].evidence.hits).toBe(0);
   });
 
   it("does not enforce evolved DAG signatures in the Tier 0 ablation", async () => {

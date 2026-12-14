@@ -91,12 +91,12 @@ describe("inspectEvolutionDag", () => {
     return node;
   }
 
-  it("returns active DAG hits and records hit evidence", () => {
+  it("returns active DAG hits without mutating active-node evidence", () => {
     writeNodes([makeNode()]);
     const inspection = inspectEvolutionDag("prefix needle token suffix");
     expect(inspection.activeResults).toHaveLength(1);
     expect(inspection.activeResults[0].defense_skill_id).toBe("evolved:evolved-1");
-    expect(readNode("evolved-1").evidence.hits).toBe(1);
+    expect(readNode("evolved-1").evidence.hits).toBe(0);
   });
 
   it("does not enforce candidate, dormant, or shadow nodes", () => {

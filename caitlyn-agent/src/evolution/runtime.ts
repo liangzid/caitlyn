@@ -57,9 +57,9 @@ export function matchEvolutionNodeSignatures(
 /**
  * Inspect the evolution DAG for one scanned content item.
  *
- * Active nodes return Tier 0 malicious votes and record hit evidence. Shadow
- * nodes are always record-only. Never throws: evolution state problems must
- * not break scanning.
+ * Active nodes return Tier 0 malicious votes without mutating DAG evidence.
+ * Shadow nodes are always record-only. Never throws: evolution state problems
+ * must not break scanning.
  */
 export function inspectEvolutionDag(content: string): EvolutionDagInspection {
   return inspectDag(content, true);
@@ -81,11 +81,7 @@ function inspectDag(content: string, includeActive: boolean): EvolutionDagInspec
     if (includeActive && config.enforceActiveDag) {
       for (const node of dag.listNodes("active")) {
         const result = matchEvolutionNodeSignatures(node, content);
-        if (result !== null) {
-          activeResults.push(result);
-          dag.recordHit(node.id);
-          dirty = true;
-        }
+        if (result !== null) activeResults.push(result);
       }
     }
 
