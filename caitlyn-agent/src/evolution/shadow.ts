@@ -51,7 +51,7 @@ export class ShadowManager {
         } catch {
           // Invalid regex — skip.
         }
-      } else if (content.includes(sig.pattern)) {
+      } else if (content.toLowerCase().includes(sig.pattern.toLowerCase())) {
         hit = true;
       }
     }

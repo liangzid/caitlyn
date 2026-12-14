@@ -65,8 +65,9 @@ process.stdin.on("end", () => {
         }
       }
     } else {
+      const needle = sig.pattern.toLowerCase();
       for (const sample of input.samples) {
-        if (sample.text.includes(sig.pattern)) {
+        if (sample.text.toLowerCase().includes(needle)) {
           hits.push([sig.label || sig.pattern, sample.kind, sample.text]);
         }
       }

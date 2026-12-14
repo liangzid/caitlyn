@@ -163,6 +163,35 @@ describe("AntibodyDagStore", () => {
     expect(store.getNode("child")!.status).toBe("active"); // no descendant coverage
   });
 
+  it("does not retire a covered node with fresh sidecar usage", () => {
+    store.addNode(makeNode({ id: "root", createdAt: isoDaysAgo(200) }));
+    store.addNode(makeNode({ id: "child", parentIds: ["root"] }));
+    store.recordActiveUses(["root"], NOW);
+
+    // Simulate an engine snapshot that was loaded before the scan-time use.
+    store.getNode("root")!.evidence.lastUsedAt = null;
+    const retired = store.retireInactive(NOW);
+
+    expect(retired).not.toContain("root");
+    expect(store.getNode("root")!.status).toBe("active");
+  });
+
+  it("ignores sidecar usage from a different node incarnation", () => {
+    store.addNode(makeNode({ id: "reused", createdAt: NOW.toISOString() }));
+    store.save();
+    fs.writeFileSync(
+      path.join(dir, "active-usage.json"),
+      JSON.stringify({
+        reused: { createdAt: isoDaysAgo(200), usedAt: NOW.toISOString() },
+      }),
+      "utf-8",
+    );
+
+    const reloaded = new DefenseSkillDagStore(dir, makePolicy());
+    reloaded.load();
+    expect(reloaded.getNode("reused")!.evidence.lastUsedAt).toBeNull();
+  });
+
   it("archives dormant nodes after the grace period", () => {
     store.addNode(
       makeNode({ id: "old", status: "dormant", statusChangedAt: isoDaysAgo(31) }),

@@ -183,6 +183,8 @@ export interface EvolutionConfig {
   dailyEvolutionLimit: number;
   /** evolution 状态目录（DAG / lessons / 归档），默认 ~/.caitlyn/evolution。 */
   evolutionDir: string;
+  /** active evolved DAG signatures participate in scan-time Tier 0 enforcement. */
+  enforceActiveDag: boolean;
 }
 
 export const EVOLUTION_DEFAULTS: EvolutionConfig = {
@@ -211,6 +213,7 @@ export const EVOLUTION_DEFAULTS: EvolutionConfig = {
   cooldownMinutes: 60,
   dailyEvolutionLimit: 10,
   evolutionDir: path.join(os.homedir(), ".caitlyn", "evolution"),
+  enforceActiveDag: true,
 };
 
 /** Strip a TOML inline comment while preserving `#` inside quoted strings. */
@@ -557,6 +560,7 @@ export function loadEvolutionConfig(configPath?: string): EvolutionConfig {
   cfg.reviseFallback = parseBoolean(raw, "revise_fallback", cfg.reviseFallback);
   cfg.cooldownMinutes = parsePositiveNumber(raw, "cooldown_minutes", cfg.cooldownMinutes);
   cfg.dailyEvolutionLimit = parsePositiveNumber(raw, "daily_evolution_limit", cfg.dailyEvolutionLimit);
+  cfg.enforceActiveDag = parseBoolean(raw, "enforce_active_dag", cfg.enforceActiveDag);
 
   const dir = raw["evolution_dir"]?.trim();
   if (dir) {

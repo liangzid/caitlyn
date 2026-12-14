@@ -189,7 +189,7 @@ System II 将一次漏检视为可供学习的反例，而非永久失效。其�
 6. 将通过确定性验证的候选交给独立评审器
 7. 在谱系图中记录通过的技能，并根据策略将其设为 shadow 或 active
 
-候选生成受到轮数、token、超时、误报和每日调用预算约束。远程贡献不会仅因为被下载就自动激活。
+候选生成受到轮数、token、超时、误报和每日调用预算约束。远程贡献不会仅因为被下载就自动激活。扫描时，active DAG 签名会参与 Tier 0 拦截，shadow 节点保持只记录不拦截。将 `evolution.enforce_active_dag` 设为 `false` 可让演化 DAG 保持只记录。
 
 ## 研究结果
 
@@ -383,6 +383,7 @@ export CAITLYN_MODEL="deepseek-v4-flash"
 | `evolution` | `active_cap` | `256` | active 技能数量上限 |
 | `evolution` | `shadow_window_days` | `7` | 自动晋升前的观察天数 |
 | `evolution` | `shadow_min_scans` | `50` | 晋升所需的最少观察次数 |
+| `evolution` | `enforce_active_dag` | `true` | active 演化 DAG 签名参与 Tier 0 拦截 |
 
 完整配置与注释见 [`config.toml`](config.toml)。
 

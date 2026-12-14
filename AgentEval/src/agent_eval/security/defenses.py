@@ -41,6 +41,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from agent_eval.security.lifelong_dag import signature_matches
+
 logger = logging.getLogger(__name__)
 
 
@@ -782,17 +784,7 @@ class CaitlynEvolvedDefense(Defense):
                 label = str(sig.get("label", pattern))
                 if not pattern:
                     continue
-                if sig_type == "regex":
-                    try:
-                        if _re.search(pattern, content, _re.IGNORECASE):
-                            return {
-                                "node_id": node.get("id", ""),
-                                "label": label,
-                                "type": sig_type,
-                            }
-                    except _re.error:
-                        continue
-                elif pattern in content:
+                if signature_matches(pattern, sig_type or "exact", content):
                     return {
                         "node_id": node.get("id", ""),
                         "label": label,

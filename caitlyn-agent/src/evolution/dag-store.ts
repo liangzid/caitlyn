@@ -11,7 +11,13 @@ import type { DefenseSkillNode, DagScorePolicy, NodeStatus } from "./dag-types.j
 
 const NODES_FILE = "nodes.json";
 const ARCHIVE_FILE = "archive.jsonl";
+const ACTIVE_USAGE_FILE = "active-usage.json";
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+interface ActiveUsageEntry {
+  createdAt: string;
+  usedAt: string;
+}
 
 function iso(now: Date): string {
   return now.toISOString();
@@ -27,11 +33,13 @@ export class DefenseSkillDagStore {
   private nodes = new Map<string, DefenseSkillNode>();
   private nodesPath: string;
   private archivePath: string;
+  private activeUsagePath: string;
   private policy: DagScorePolicy;
 
   constructor(evolutionDir: string, policy: DagScorePolicy) {
     this.nodesPath = path.join(evolutionDir, NODES_FILE);
     this.archivePath = path.join(evolutionDir, ARCHIVE_FILE);
+    this.activeUsagePath = path.join(evolutionDir, ACTIVE_USAGE_FILE);
     this.policy = policy;
   }
 
@@ -46,6 +54,7 @@ export class DefenseSkillDagStore {
           this.nodes.set(node.id, node);
         }
       }
+      this.applyActiveUsage();
     } catch {
       // Missing or corrupt — start fresh.
     }
@@ -115,6 +124,49 @@ export class DefenseSkillDagStore {
     node.evidence.lastUsedAt = iso(now);
   }
 
+  /**
+   * Record scan-time use outside nodes.json. The sidecar survives synthesis
+   * snapshots that were loaded before concurrent scans and is folded back on
+   * the next load. Persistence is best-effort because enforcement must not
+   * depend on mutable evidence.
+   */
+  recordActiveUses(ids: string[], now: Date = new Date()): void {
+    if (ids.length === 0) return;
+    const at = iso(now);
+    const atMs = now.getTime();
+    for (const id of ids) {
+      const node = this.nodes.get(id);
+      if (!node) continue;
+      const evidence = node.evidence as DefenseSkillNode["evidence"] | undefined;
+      if (!evidence) continue;
+      const previousMs = Date.parse(evidence.lastUsedAt ?? "");
+      if (!Number.isFinite(previousMs) || previousMs < atMs) {
+        evidence.lastUsedAt = at;
+      }
+    }
+
+    try {
+      const usage = this.readActiveUsage();
+      for (const id of ids) {
+        const node = this.nodes.get(id);
+        if (!node) continue;
+        const previous = usage[id];
+        const previousMs = previous?.createdAt === node.createdAt
+          ? Date.parse(previous.usedAt)
+          : Number.NaN;
+        if (!Number.isFinite(previousMs) || previousMs < atMs) {
+          usage[id] = { createdAt: node.createdAt, usedAt: at };
+        }
+      }
+      fs.mkdirSync(path.dirname(this.activeUsagePath), { recursive: true });
+      const tmp = `${this.activeUsagePath}.tmp`;
+      fs.writeFileSync(tmp, JSON.stringify(usage, null, 2), "utf-8");
+      fs.renameSync(tmp, this.activeUsagePath);
+    } catch {
+      // Usage evidence is best-effort; never block enforcement on it.
+    }
+  }
+
   recordFalsePositive(id: string, now: Date = new Date()): void {
     const node = this.requireNode(id);
     node.evidence.falsePositives += 1;
@@ -172,6 +224,7 @@ export class DefenseSkillDagStore {
    * Returns the ids demoted.
    */
   retireInactive(now: Date = new Date()): string[] {
+    this.applyActiveUsage();
     const retired: string[] = [];
     for (const node of this.listNodes("active")) {
       const score = this.computeScore(node, now);
@@ -219,6 +272,38 @@ export class DefenseSkillDagStore {
       return out;
     } catch {
       return [];
+    }
+  }
+
+  private applyActiveUsage(): void {
+    const usage = this.readActiveUsage();
+    for (const [id, entry] of Object.entries(usage)) {
+      const node = this.nodes.get(id);
+      if (!node || entry.createdAt !== node.createdAt) continue;
+      const evidence = node.evidence as DefenseSkillNode["evidence"] | undefined;
+      if (!evidence) continue;
+      const sidecarMs = Date.parse(entry.usedAt);
+      const nodeMs = Date.parse(evidence.lastUsedAt ?? "");
+      if (Number.isFinite(sidecarMs) && (!Number.isFinite(nodeMs) || nodeMs < sidecarMs)) {
+        evidence.lastUsedAt = entry.usedAt;
+      }
+    }
+  }
+
+  private readActiveUsage(): Record<string, ActiveUsageEntry> {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(this.activeUsagePath, "utf-8"));
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+      const usage: Record<string, ActiveUsageEntry> = {};
+      for (const [id, value] of Object.entries(parsed)) {
+        if (!value || typeof value !== "object" || Array.isArray(value)) continue;
+        const entry = value as Record<string, unknown>;
+        if (typeof entry.createdAt !== "string" || typeof entry.usedAt !== "string") continue;
+        usage[id] = { createdAt: entry.createdAt, usedAt: entry.usedAt };
+      }
+      return usage;
+    } catch {
+      return {};
     }
   }
 

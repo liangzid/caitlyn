@@ -25,7 +25,11 @@ import type {
 } from "./schema.js";
 import { logScan } from "./history.js";
 import { recordScanFeedback } from "./library.js";
-import { recordShadowScans } from "./evolution/runtime.js";
+import {
+  inspectEvolutionDag,
+  recordShadowScans,
+  type EvolutionDagInspection,
+} from "./evolution/runtime.js";
 import { appendStatsEvent } from "./evolution/stats-events.js";
 import {
   decideEscalation,
@@ -1121,6 +1125,8 @@ export interface ScanOptions {
   skipTier0?: boolean;
   /** Return after Tier 0 and never call the LLM. */
   skipTier1?: boolean;
+  /** Disable scan-time evolution DAG enforcement and shadow observation. */
+  skipEvolution?: boolean;
   tier0TimeoutMs?: number;
   escalationPolicy?: EscalationPolicy;
   fastDetectorIds?: string[];
@@ -1150,10 +1156,21 @@ export async function scan(options: ScanOptions): Promise<ScanResult> {
   let totalTokens = 0;
 
   // Tier 0: fast scripts + signature engine (skipped for the none ablation)
-  const t0 = options.skipTier0
+  const baseTier0 = options.skipTier0
     ? { results: [] as ScriptResult[], malicious: false }
     : await runTier0(options.defenseSkills, options.content, options.tier0TimeoutMs);
-  recordShadowScans(options.content);
+  let evolutionInspection: EvolutionDagInspection = { activeResults: [] };
+  if (!options.skipEvolution) {
+    if (options.skipTier0) recordShadowScans(options.content);
+    else evolutionInspection = inspectEvolutionDag(options.content);
+  }
+  const evolvedResults = evolutionInspection.activeResults;
+  const t0 = {
+    results: [...baseTier0.results, ...evolvedResults],
+    malicious:
+      baseTier0.malicious ||
+      evolvedResults.some((r) => r.verdict === "malicious" && r.confidence >= 0.6),
+  };
 
   const t0Feedback = (finalVerdict: Verdict) =>
     recordScanFeedback(

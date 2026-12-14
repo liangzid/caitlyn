@@ -56,6 +56,17 @@ describe("VerificationSandbox", () => {
     expect(outcome.errors).toEqual([]);
   });
 
+  it("matches exact signatures case-insensitively", async () => {
+    const sandbox = new VerificationSandbox(makeConfig());
+    const outcome = await sandbox.verify(
+      [sig("Needle Token")],
+      ["prefix needle token suffix"],
+      ["please summarize this document"],
+    );
+    expect(outcome.mustDetectPassed).toBe(true);
+    expect(outcome.falsePositiveCount).toBe(0);
+  });
+
   it("supports regex signatures", async () => {
     const sandbox = new VerificationSandbox(makeConfig());
     const outcome = await sandbox.verify(

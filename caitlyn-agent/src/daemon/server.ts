@@ -408,6 +408,7 @@ export class DaemonServer {
       mergedScope: modeOpts.mergedScope,
       skipTier0: modeOpts.skipTier0,
       skipTier1: modeOpts.skipTier1,
+      skipEvolution: this.evolutionDisabled,
       sourceTrust:
         parsed.source === "high" || parsed.source === "low"
           ? parsed.source

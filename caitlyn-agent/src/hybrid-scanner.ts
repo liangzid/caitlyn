@@ -20,6 +20,7 @@ export interface HybridScanOptions {
   mergedScope?: MergedScope;
   skipTier0?: boolean;
   skipTier1?: boolean;
+  skipEvolution?: boolean;
   tier0TimeoutMs?: number;
   sourceTrust?: SourceTrust;
   highRisk?: boolean;
@@ -49,6 +50,7 @@ export async function hybridScan(options: HybridScanOptions): Promise<HybridScan
     mergedScope: options.mergedScope ?? scanning.mergedScope,
     skipTier0: options.skipTier0 ?? scanning.skipTier0,
     skipTier1: options.skipTier1 ?? scanning.skipTier1,
+    skipEvolution: options.skipEvolution,
     tier0TimeoutMs: options.tier0TimeoutMs ?? scanning.tier0TimeoutMs,
     sourceTrust: options.sourceTrust ?? scanning.sourceTrust,
     highRisk: options.highRisk ?? scanning.highRisk,
