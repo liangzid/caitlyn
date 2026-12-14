@@ -14,13 +14,19 @@ path.
 * Minimal practical improvement in scope
 
 1. Active evolved DAG signatures participate in scan-time Tier 0 enforcement.
-2. Shadow nodes remain record-only; candidate and dormant nodes never enforce.
-3. =evolution.enforce_active_dag = false= provides an operational kill switch.
-4. Exact signature semantics are unified as case-insensitive substring matching
+2. Active matching is read-only: it does not mutate DAG evidence or amplify
+   scan-time writes.
+3. Shadow nodes remain record-only; candidate and dormant nodes never enforce.
+   Shadow evidence failures are isolated from active enforcement.
+4. =evolution.enforce_active_dag = false= provides an operational kill switch.
+   Daemon scans started with =CAITLYN_DISABLE_EVOLUTION=1= skip scan-time
+   evolution entirely, keeping static benchmark baselines static.
+5. Exact signature semantics are unified as case-insensitive substring matching
    across the TypeScript verifier, scan-time runtime, shadow matching, the
    Python AgentEval DAG helper, and the evolved-defense evaluation wrapper.
-5. Focused regression tests cover active enforcement, non-enforcement of
-   non-active states, Tier 0 ablation behavior, and canonical exact semantics.
+6. Focused regression tests cover active enforcement, non-enforcement of
+   non-active states, evidence-isolation behavior, disabled-evolution scans,
+   Tier 0 ablation behavior, and canonical exact semantics.
 
 * Explicitly out of scope
 
@@ -53,6 +59,8 @@ Future work should prioritize System I and deployed usability:
 
 Local validation for the freeze implementation:
 
-1. TypeScript suite: 581 tests passed across 65 files
+1. TypeScript suite: 584 tests passed across 65 files
 2. AgentEval Python suite: 43 passed, 1 skipped
 3. TypeScript build: passed
+4. Defense library audit: passed
+5. npm package smoke test: passed
