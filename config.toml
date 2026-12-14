@@ -70,6 +70,8 @@ similar_samples = 3
 revise_fallback = true
 cooldown_minutes = 60
 daily_evolution_limit = 10
+# active evolved DAG signatures enforce in Tier 0; false keeps them record-only
+enforce_active_dag = true
 # evolution_dir = "./.caitlyn-evolution"
 
 [guard]

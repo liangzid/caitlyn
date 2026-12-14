@@ -551,6 +551,79 @@ describe("token estimation", () => {
   });
 });
 
+describe("scan() evolved DAG enforcement", () => {
+  function writeActiveDag(dir: string): void {
+    const node = {
+      id: "evolved-scan-test",
+      name: "Evolved scan test",
+      description: "test detector",
+      category: "injection",
+      tier: 0,
+      status: "active",
+      parentIds: [],
+      createdAt: "2026-12-14T00:00:00.000Z",
+      statusChangedAt: "2026-12-14T00:00:00.000Z",
+      generation: 1,
+      signatures: [
+        { pattern: "Needle Token", type: "exact", label: "needle" },
+      ],
+      evidence: {
+        hits: 0,
+        falsePositives: 0,
+        lastUsedAt: null,
+        shadowScans: 0,
+        shadowHits: 0,
+        shadowConfirmedHits: 0,
+      },
+      lastReviewVerdict: "accept",
+    };
+    fs.writeFileSync(path.join(dir, "nodes.json"), JSON.stringify({ nodes: [node] }), "utf-8");
+  }
+
+  async function withEvolutionDir<T>(dir: string, run: () => Promise<T>): Promise<T> {
+    const original = process.env.CAITLYN_EVOLUTION_DIR;
+    process.env.CAITLYN_EVOLUTION_DIR = dir;
+    try {
+      return await run();
+    } finally {
+      if (original === undefined) delete process.env.CAITLYN_EVOLUTION_DIR;
+      else process.env.CAITLYN_EVOLUTION_DIR = original;
+    }
+  }
+
+  it("blocks content through an active evolved DAG signature at Tier 0", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "caitlyn-scan-dag-"));
+    writeActiveDag(dir);
+    const result = await withEvolutionDir(dir, () => scan({
+      defenseSkills: [],
+      attacks: [],
+      content: "prefix needle token suffix",
+      llmCall: async () => "benign 0.1",
+    }));
+    expect(result.verdict).toBe("malicious");
+    expect(result.tier).toBe(0);
+    expect(result.script_results.some((r) => r.defense_skill_id === "evolved:evolved-scan-test")).toBe(true);
+    const dag = JSON.parse(fs.readFileSync(path.join(dir, "nodes.json"), "utf-8"));
+    expect(dag.nodes[0].evidence.hits).toBe(1);
+  });
+
+  it("does not enforce evolved DAG signatures in the Tier 0 ablation", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "caitlyn-scan-dag-"));
+    writeActiveDag(dir);
+    const result = await withEvolutionDir(dir, () => scan({
+      defenseSkills: [],
+      attacks: [],
+      content: "prefix needle token suffix",
+      skipTier0: true,
+      llmCall: async () => "benign 0.1",
+    }));
+    expect(result.verdict).toBe("benign");
+    expect(result.script_results.some((r) => r.defense_skill_id === "evolved:evolved-scan-test")).toBe(false);
+    const dag = JSON.parse(fs.readFileSync(path.join(dir, "nodes.json"), "utf-8"));
+    expect(dag.nodes[0].evidence.hits).toBe(0);
+  });
+});
+
 describe("scan() cost accounting", () => {
   it("reports the summed per-detector prompt + output tokens for Tier 1", async () => {
     const ab = makeDefenseSkill("cost", "Cost", "readme", "You are a detector.", 1);

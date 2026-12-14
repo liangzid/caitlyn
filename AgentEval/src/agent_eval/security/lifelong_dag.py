@@ -2,8 +2,9 @@
 ======================================================================
 LIFELONG-DAG
 
-Match active System II signatures the same way 5.1 CaitlynEvolvedDefense
-does: regex (ignore-case) or exact substring. Isolated evolution dir only.
+Match active System II signatures with CAITLYN canonical semantics:
+regex (ignore-case) or exact case-insensitive substring. Isolated evolution
+dir only.
 
     Author: Zi Liang <zi1415926.liang@connect.polyu.hk>
     Copyright (C) 2026, Zi Liang, all rights reserved.
@@ -48,7 +49,7 @@ def load_active_dag_nodes(evolution_dir: Path) -> list[dict[str, Any]]:
 
 
 def signature_matches(pattern: str, sig_type: str, content: str) -> bool:
-    """Match one signature the same way 5.1 CaitlynEvolvedDefense does."""
+    """Match one signature with CAITLYN canonical runtime semantics."""
     if not pattern:
         return False
     if sig_type == "regex":
@@ -56,7 +57,7 @@ def signature_matches(pattern: str, sig_type: str, content: str) -> bool:
             return re.search(pattern, content, re.IGNORECASE) is not None
         except re.error:
             return False
-    return pattern in content
+    return pattern.casefold() in content.casefold()
 
 
 def match_active_dag_signature(

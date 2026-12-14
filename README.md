@@ -228,7 +228,9 @@ failure. The synthesis loop:
 
 Candidates are bounded by round, token, timeout, false-positive, and daily
 budgets. Remote contributions never become active merely because they were
-downloaded.
+downloaded. At scan time, active DAG signatures participate in Tier 0
+enforcement, while shadow nodes remain record-only. Set
+`evolution.enforce_active_dag = false` to keep the evolved DAG record-only.
 
 ## Research results
 
@@ -488,6 +490,7 @@ The most important settings are:
 | `evolution` | `active_cap` | `256` | Maximum active skills |
 | `evolution` | `shadow_window_days` | `7` | Observation period before automatic promotion |
 | `evolution` | `shadow_min_scans` | `50` | Minimum observations for promotion |
+| `evolution` | `enforce_active_dag` | `true` | Enforce active evolved DAG signatures in Tier 0 |
 
 See [`config.toml`](config.toml) for the complete configuration and comments.
 

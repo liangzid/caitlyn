@@ -1,0 +1,58 @@
+#+TITLE: System II Practical Freeze Decision
+#+AUTHOR: Zi Liang (团长) + Devin
+#+DATE: 2026-12-14
+
+* Decision
+
+团长 decided that CAITLYN should prioritize practical usefulness over a large
+System II redesign. System II receives one small practical improvement and is
+then frozen. Mainline work should focus on System I and the deployed defense
+path.
+
+团长's instruction: "我主要想的还是实用性。请对system II做微小的实用化改进然后封存起来，我们主要聚焦在前半部分"
+
+* Minimal practical improvement in scope
+
+1. Active evolved DAG signatures participate in scan-time Tier 0 enforcement.
+2. Shadow nodes remain record-only; candidate and dormant nodes never enforce.
+3. =evolution.enforce_active_dag = false= provides an operational kill switch.
+4. Exact signature semantics are unified as case-insensitive substring matching
+   across the TypeScript verifier, scan-time runtime, shadow matching, the
+   Python AgentEval DAG helper, and the evolved-defense evaluation wrapper.
+5. Focused regression tests cover active enforcement, non-enforcement of
+   non-active states, Tier 0 ablation behavior, and canonical exact semantics.
+
+* Explicitly out of scope
+
+The following v2 ideas remain design-only and are not part of this freeze
+implementation:
+
+1. residual-aware partial synthesis
+2. contrastive cluster profiling
+3. deterministic pre-acceptance pruning gates
+4. certification benign pools
+5. provenance-rich synthesis artifacts
+6. full production/research activation-policy redesign
+
+These items stay documented in
+=records/automatically-gated-synthesis-v2-design.org= but should not be
+implemented unless 团长 explicitly reopens System II.
+
+* Practical focus after freeze
+
+Future work should prioritize System I and deployed usability:
+
+1. false-positive reduction on real benign workflows
+2. hook and MCP proxy enforcement reliability
+3. latency and cost reduction
+4. structured privacy protection
+5. actionable audit output
+6. reproducible end-to-end evaluation of the deployed path
+
+* Validation
+
+Local validation for the freeze implementation:
+
+1. TypeScript suite: 581 tests passed across 65 files
+2. AgentEval Python suite: 43 passed, 1 skipped
+3. TypeScript build: passed

@@ -53,6 +53,7 @@ describe("loadEvolutionConfig", () => {
         "similar_samples = 2",
         "cooldown_minutes = 15",
         "daily_evolution_limit = 2",
+        "enforce_active_dag = false",
         'evolution_dir = "./evo-state"',
         "",
       ].join("\n"),
@@ -81,6 +82,7 @@ describe("loadEvolutionConfig", () => {
     expect(cfg.similarSamples).toBe(2);
     expect(cfg.cooldownMinutes).toBe(15);
     expect(cfg.dailyEvolutionLimit).toBe(2);
+    expect(cfg.enforceActiveDag).toBe(false);
     expect(cfg.evolutionDir).toBe(path.resolve(dir, "evo-state"));
   });
 
