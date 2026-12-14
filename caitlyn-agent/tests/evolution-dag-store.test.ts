@@ -163,6 +163,19 @@ describe("AntibodyDagStore", () => {
     expect(store.getNode("child")!.status).toBe("active"); // no descendant coverage
   });
 
+  it("does not retire a covered node with fresh sidecar usage", () => {
+    store.addNode(makeNode({ id: "root", createdAt: isoDaysAgo(200) }));
+    store.addNode(makeNode({ id: "child", parentIds: ["root"] }));
+    store.recordActiveUses(["root"], NOW);
+
+    // Simulate an engine snapshot that was loaded before the scan-time use.
+    store.getNode("root")!.evidence.lastUsedAt = null;
+    const retired = store.retireInactive(NOW);
+
+    expect(retired).not.toContain("root");
+    expect(store.getNode("root")!.status).toBe("active");
+  });
+
   it("archives dormant nodes after the grace period", () => {
     store.addNode(
       makeNode({ id: "old", status: "dormant", statusChangedAt: isoDaysAgo(31) }),

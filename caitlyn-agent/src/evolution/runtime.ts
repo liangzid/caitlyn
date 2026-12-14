@@ -57,9 +57,10 @@ export function matchEvolutionNodeSignatures(
 /**
  * Inspect the evolution DAG for one scanned content item.
  *
- * Active nodes return Tier 0 malicious votes without mutating DAG evidence.
- * Shadow nodes are always record-only. Never throws: evolution state problems
- * must not break scanning.
+ * Active nodes return Tier 0 malicious votes; their use timestamps live in a
+ * sidecar so concurrent synthesis snapshots cannot roll them back. Shadow
+ * nodes are always record-only. Never throws: evolution state problems must
+ * not break scanning.
  */
 export function inspectEvolutionDag(content: string): EvolutionDagInspection {
   return inspectDag(content, true);
@@ -73,12 +74,17 @@ function inspectDag(content: string, includeActive: boolean): EvolutionDagInspec
     dag.load();
 
     const activeResults: ScriptResult[] = [];
+    const activeHitIds: string[] = [];
     if (includeActive && config.enforceActiveDag) {
       for (const node of dag.listNodes("active")) {
         const result = matchEvolutionNodeSignatures(node, content);
-        if (result !== null) activeResults.push(result);
+        if (result !== null) {
+          activeResults.push(result);
+          activeHitIds.push(node.id);
+        }
       }
     }
+    dag.recordActiveUses(activeHitIds);
 
     recordShadowEvidence(dag, config, content);
     return { activeResults };

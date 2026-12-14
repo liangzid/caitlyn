@@ -91,12 +91,20 @@ describe("inspectEvolutionDag", () => {
     return node;
   }
 
-  it("returns active DAG hits without mutating active-node evidence", () => {
+  it("keeps active hit usage outside the nodes snapshot", () => {
     writeNodes([makeNode()]);
+    const nodesPath = path.join(dir, "nodes.json");
+    const staleSnapshot = fs.readFileSync(nodesPath, "utf-8");
+
     const inspection = inspectEvolutionDag("prefix needle token suffix");
     expect(inspection.activeResults).toHaveLength(1);
     expect(inspection.activeResults[0].defense_skill_id).toBe("evolved:evolved-1");
-    expect(readNode("evolved-1").evidence.hits).toBe(0);
+
+    // Simulate synthesis saving a snapshot loaded before the concurrent scan.
+    fs.writeFileSync(nodesPath, staleSnapshot, "utf-8");
+    const node = readNode("evolved-1");
+    expect(node.evidence.hits).toBe(0);
+    expect(node.evidence.lastUsedAt).not.toBeNull();
   });
 
   it("returns active hits when shadow evidence cannot be persisted", () => {
