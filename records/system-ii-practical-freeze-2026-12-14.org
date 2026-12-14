@@ -14,8 +14,9 @@ path.
 * Minimal practical improvement in scope
 
 1. Active evolved DAG signatures participate in scan-time Tier 0 enforcement.
-2. Active matching is read-only: it does not mutate DAG evidence or amplify
-   scan-time writes.
+2. Active matching does not rewrite =nodes.json= or evidence counters. Usage
+   timestamps live in a small sidecar so concurrent synthesis snapshots cannot
+   roll back recent-use evidence.
 3. Shadow nodes remain record-only; candidate and dormant nodes never enforce.
    Shadow evidence failures are isolated from active enforcement.
 4. =evolution.enforce_active_dag = false= provides an operational kill switch.
@@ -59,7 +60,7 @@ Future work should prioritize System I and deployed usability:
 
 Local validation for the freeze implementation:
 
-1. TypeScript suite: 584 tests passed across 65 files
+1. TypeScript suite: 585 tests passed across 65 files
 2. AgentEval Python suite: 43 passed, 1 skipped
 3. TypeScript build: passed
 4. Defense library audit: passed
