@@ -6,7 +6,7 @@
  * remain record-only and are evaluated for promotion after each scan.
  */
 
-import { loadEvolutionConfig } from "../config.js";
+import { loadEvolutionConfig, type EvolutionConfig } from "../config.js";
 import type { ScriptResult } from "../schema.js";
 import { DefenseSkillDagStore } from "./dag-store.js";
 import type { DefenseSkillNode } from "./dag-types.js";
@@ -69,13 +69,8 @@ function inspectDag(content: string, includeActive: boolean): EvolutionDagInspec
   const empty = { activeResults: [] };
   try {
     const config = loadEvolutionConfig();
-    // autonomy controls synthesis/shadow progression, not enforcement of
-    // already-active defenses; enforce_active_dag is the runtime kill switch.
-    const shadowDisabled = config.autonomy === "record";
-
     const dag = new DefenseSkillDagStore(config.evolutionDir, dagPolicyFrom(config));
     dag.load();
-    let dirty = false;
 
     const activeResults: ScriptResult[] = [];
     if (includeActive && config.enforceActiveDag) {
@@ -85,30 +80,42 @@ function inspectDag(content: string, includeActive: boolean): EvolutionDagInspec
       }
     }
 
-    const shadowNodes = shadowDisabled ? [] : dag.listNodes("shadow");
-    if (shadowNodes.length > 0) {
-      const manager = new ShadowManager(dag, {
-        shadowWindowDays: config.shadowWindowDays,
-        shadowMinScans: config.shadowMinScans,
-      });
-      for (const node of shadowNodes) {
-        manager.recordScan(node.id, content);
-      }
-      manager.runPromotions();
-      dirty = true;
-    }
-
-    if (dirty) {
-      try {
-        dag.save();
-      } catch {
-        // Shadow evidence persistence is best-effort; enforcement results
-        // already read from the DAG must still be returned.
-      }
-    }
+    recordShadowEvidence(dag, config, content);
     return { activeResults };
   } catch {
     return empty;
+  }
+}
+
+/** Best-effort shadow observation, isolated from active enforcement. */
+function recordShadowEvidence(
+  dag: DefenseSkillDagStore,
+  config: EvolutionConfig,
+  content: string,
+): void {
+  try {
+    // autonomy controls synthesis/shadow progression, not enforcement of
+    // already-active defenses; enforce_active_dag is the runtime kill switch.
+    if (config.autonomy === "record") return;
+    const shadowNodes = dag.listNodes("shadow");
+    if (shadowNodes.length === 0) return;
+
+    const manager = new ShadowManager(dag, {
+      shadowWindowDays: config.shadowWindowDays,
+      shadowMinScans: config.shadowMinScans,
+    });
+    for (const node of shadowNodes) {
+      manager.recordScan(node.id, content);
+    }
+    manager.runPromotions();
+
+    try {
+      dag.save();
+    } catch {
+      // Persistence is best-effort; scan-time enforcement must not depend on it.
+    }
+  } catch {
+    // Corrupt shadow evidence must not disable active enforcement or scanning.
   }
 }
 
