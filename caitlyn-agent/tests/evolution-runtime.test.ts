@@ -99,6 +99,21 @@ describe("inspectEvolutionDag", () => {
     expect(readNode("evolved-1").evidence.hits).toBe(0);
   });
 
+  it("returns active hits when shadow evidence cannot be persisted", () => {
+    writeNodes([
+      makeNode(),
+      makeNode({ id: "shadow-node", status: "shadow" }),
+    ]);
+    fs.chmodSync(dir, 0o555);
+    try {
+      const inspection = inspectEvolutionDag("prefix needle token suffix");
+      expect(inspection.activeResults).toHaveLength(1);
+      expect(inspection.activeResults[0].defense_skill_id).toBe("evolved:evolved-1");
+    } finally {
+      fs.chmodSync(dir, 0o755);
+    }
+  });
+
   it("does not enforce candidate, dormant, or shadow nodes", () => {
     writeNodes([
       makeNode({ id: "candidate-node", status: "candidate" }),

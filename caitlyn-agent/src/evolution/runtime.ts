@@ -98,7 +98,14 @@ function inspectDag(content: string, includeActive: boolean): EvolutionDagInspec
       dirty = true;
     }
 
-    if (dirty) dag.save();
+    if (dirty) {
+      try {
+        dag.save();
+      } catch {
+        // Shadow evidence persistence is best-effort; enforcement results
+        // already read from the DAG must still be returned.
+      }
+    }
     return { activeResults };
   } catch {
     return empty;
